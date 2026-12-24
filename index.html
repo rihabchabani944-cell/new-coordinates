@@ -187,10 +187,9 @@ button:hover {
 <script>
 
 let current = 0;
-let audioContext;
-let masterGain;
+let music = null;
 let audioPlaying = false;
-let oscillators = [];
+let fadeTimer = null;
 
 function showScreen(number) {
   document.querySelectorAll(".screen").forEach(s =>
@@ -208,76 +207,78 @@ function restart() {
   showScreen(0);
 }
 
-function startExperience() {
-  nextScreen();
-  startAmbient();
-}
+function fadeVolume(target, duration = 2000) {
+  if (!music) return;
 
-function startAmbient() {
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
+  clearInterval(fadeTimer);
 
-  if (!AudioContextClass) {
-    alert("Audio is not supported by this browser.");
-    return;
-  }
+  const start = music.volume;
+  const difference = target - start;
+  const steps = duration / 100;
 
-  if (!audioContext) {
-    audioContext = new AudioContextClass();
+  let step = 0;
 
-    masterGain = audioContext.createGain();
-    masterGain.gain.value = 0;
-    masterGain.connect(audioContext.destination);
-
-    const frequencies = [110, 164.81, 220, 329.63, 440];
-
-    frequencies.forEach((frequency, index) => {
-      const oscillator = audioContext.createOscillator();
-      const volume = audioContext.createGain();
-
-      oscillator.type = index === 0 ? "sine" : "triangle";
-      oscillator.frequency.value = frequency;
-
-      volume.gain.value = [0.35, 0.22, 0.15, 0.10, 0.06][index];
-
-      oscillator.connect(volume);
-      volume.connect(masterGain);
-
-      oscillator.start();
-      oscillators.push(oscillator);
-    });
-  }
-
-  audioContext.resume().then(() => {
-    masterGain.gain.cancelScheduledValues(audioContext.currentTime);
-    masterGain.gain.setTargetAtTime(
-      0.22,
-      audioContext.currentTime,
-      1.5
+  fadeTimer = setInterval(() => {
+    step++;
+    music.volume = Math.max(
+      0,
+      Math.min(1, start + difference * (step / steps))
     );
 
+    if (step >= steps) {
+      clearInterval(fadeTimer);
+      music.volume = target;
+
+      if (target === 0 && !audioPlaying) {
+        music.pause();
+      }
+    }
+  }, 100);
+}
+
+function startExperience() {
+  nextScreen();
+
+  if (!music) {
+    music = new Audio(
+      "chinesezenmusic-chinese-bamboo-flute-peaceful-zen-music-613938.mp3"
+    );
+
+    music.loop = true;
+    music.volume = 0;
+  }
+
+  music.play().then(() => {
     audioPlaying = true;
+    fadeVolume(0.55, 4000);
 
     const button = document.getElementById("audioToggle");
     button.style.display = "block";
     button.textContent = "♫ SOUND ON";
+  }).catch(error => {
+    console.error("Music playback failed:", error);
+    alert("Could not play the music. Please check the audio file.");
   });
 }
 
 function toggleAudio() {
-  if (!audioContext) return;
+  if (!music) return;
 
-  audioPlaying = !audioPlaying;
+  const button = document.getElementById("audioToggle");
 
-  masterGain.gain.cancelScheduledValues(audioContext.currentTime);
-  masterGain.gain.setTargetAtTime(
-    audioPlaying ? 0.22 : 0,
-    audioContext.currentTime,
-    0.5
-  );
-
-  document.getElementById("audioToggle").textContent =
-    audioPlaying ? "♫ SOUND ON" : "♫ SOUND OFF";
+  if (audioPlaying) {
+    audioPlaying = false;
+    fadeVolume(0, 1000);
+    button.textContent = "♫ SOUND OFF";
+  } else {
+    music.play().then(() => {
+      audioPlaying = true;
+      fadeVolume(0.55, 1500);
+      button.textContent = "♫ SOUND ON";
+    }).catch(error => {
+      console.error("Music playback failed:", error);
+    });
+  }
 }
 
 </script>
