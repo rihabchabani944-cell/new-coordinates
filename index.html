@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Coordinates</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 45%, #172b49, #080d1a 70%);
+  color: #e9efff;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, white 99%, transparent),
+    radial-gradient(1px 1px at 70% 20%, #9bbcff 99%, transparent),
+    radial-gradient(2px 2px at 40% 80%, white 99%, transparent),
+    radial-gradient(1px 1px at 85% 65%, white 99%, transparent);
+  background-size: 220px 220px;
+  opacity: .65;
+  animation: drift 35s linear infinite;
+}
+
+@keyframes drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100px); }
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+}
+
+.screen {
+  display: none;
+  width: min(100%, 650px);
+  text-align: center;
+  animation: appear 1s ease;
+}
+
+.screen.active { display: block; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.kicker {
+  color: #91b5ed;
+  letter-spacing: 4px;
+  font: 11px Arial, sans-serif;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(34px, 8vw, 58px);
+  font-weight: normal;
+  line-height: 1.15;
+  margin: 25px 0;
+}
+
+p {
+  color: #c0cce0;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+button {
+  margin-top: 28px;
+  padding: 13px 24px;
+  border: 1px solid #718db9;
+  background: transparent;
+  color: #eaf1ff;
+  border-radius: 30px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+button:hover {
+  background: #263d60;
+  border-color: #b6d0ff;
+}
+
+.signature {
+  margin-top: 35px;
+  font-size: 21px;
+  line-height: 1.8;
+  color: #e9efff;
+}
+
+.small {
+  font-size: 14px;
+  color: #91b5ed;
+  letter-spacing: 1px;
+}
+
+#audioToggle {
+  position: fixed;
+  z-index: 5;
+  bottom: 18px;
+  right: 15px;
+  margin: 0;
+  padding: 10px 15px;
+  font: 11px Arial, sans-serif;
+}
+</style>
+</head>
+
+<body>
+<div class="stars"></div>
+
+<main>
+
+<section class="screen active" id="s0">
+  <div class="kicker">Incoming signal · 2027</div>
+  <h1>New Coordinates.</h1>
+  <p>A new world is waiting beyond the familiar.</p>
+  <button onclick="startExperience()">Establish connection</button>
+</section>
+
+<section class="screen" id="s1">
+  <div class="kicker">Connection established</div>
+  <h1>New Year.<br>New Coordinates.</h1>
+  <p>Some years begin with a change of date; others, with a change of coordinates.</p>
+  <button onclick="nextScreen()">Continue</button>
+</section>
+
+<section class="screen" id="s2">
+  <div class="kicker">A personal transmission</div>
+  <h1>Before you go...</h1>
+  <p>As you step into a new chapter, in a different place and under a different sky, I hope you find opportunities worth pursuing, challenges worth embracing, and discoveries that change the way you see the world.</p>
+  <button onclick="nextScreen()">Next signal</button>
+</section>
+
+<section class="screen" id="s3">
+  <div class="kicker">An unfinished variable</div>
+  <h1>One small thing.</h1>
+  <p>Forgive my peculiar thoughts, unpredictable ways, and occasional departures from the ordinary. I know I am not always the easiest person to understand, and that my spontaneity may sometimes cause more confusion than I intend.</p>
+  <button onclick="nextScreen()">Continue</button>
+</section>
+
+<section class="screen" id="s4">
+  <div class="kicker">A thought for the journey</div>
+  <h1>Remember this.</h1>
+  <p>If I ever made things difficult for you without meaning to, I hope you remember the good intentions behind the imperfect moments.</p>
+  <p><strong>Never let familiarity limit your horizons, and never let distance diminish the good you carry.</strong></p>
+  <button onclick="nextScreen()">Enter the next world</button>
+</section>
+
+<section class="screen" id="s5">
+  <div class="kicker">Signal complete · New possibilities ahead</div>
+  <h1>Leave a light<br>wherever your footsteps lead.</h1>
+  <p>May you find wonder in unfamiliar places, courage in uncertain moments, and meaning in unexpected encounters.</p>
+
+  <div class="signature">
+    Sayonara, Mr. [Rechidi].
+    <br><br>
+    Sayonara, Tahar.
+  </div>
+
+  <p class="small">Keep glowing, wherever life takes you.</p>
+  <button onclick="restart()">Replay experience</button>
+</section>
+
+<button id="audioToggle" onclick="toggleAudio()" style="display:none">
+♫ SOUND ON
+</button>
+
+</main>
+
+<script>
+let current = 0;
+let audioContext;
+let masterGain;
+let audioPlaying = false;
+
+function showScreen(number) {
+  document.querySelectorAll(".screen").forEach(s =>
+    s.classList.remove("active")
+  );
+  document.getElementById("s" + number).classList.add("active");
+  current = number;
+}
+
+function nextScreen() {
+  if (current < 5) showScreen(current + 1);
+}
+
+function restart() {
+  showScreen(0);
+}
+
+function startExperience() {
+  nextScreen();
+  startAmbient();
+}
+
+function startAmbient() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0;
+    masterGain.connect(audioContext.destination);
+
+    [55, 82.41, 110, 164.81].forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      volume.gain.value = [0.16, 0.08, 0.05, 0.025][index];
+
+      oscillator.connect(volume);
+      volume.connect(masterGain);
+      oscillator.start();
+    });
+  }
+
+  audioContext.resume();
+  masterGain.gain.setTargetAtTime(0.07, audioContext.currentTime, 2);
+  audioPlaying = true;
+
+  document.getElementById("audioToggle").style.display = "block";
+  document.getElementById("audioToggle").textContent = "♫ SOUND ON";
+}
+
+function toggleAudio() {
+  if (!audioContext) return;
+
+  audioPlaying = !audioPlaying;
+  audioContext.resume();
+
+  masterGain.gain.setTargetAtTime(
+    audioPlaying ? 0.07 : 0,
+    audioContext.currentTime,
+    0.7
+  );
+
+  document.getElementById("audioToggle").textContent =
+    audioPlaying ? "♫ SOUND ON" : "♫ SOUND OFF";
+}
+</script>
+</body>
+</html>
